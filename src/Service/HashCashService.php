@@ -197,12 +197,16 @@ class HashCashService
     {
         $ip = $this->getClientIp();
         $now = intval( time() / 60 );
+        // random part, so every form gets its own stamp. Without it all forms sent from one IP within the
+        // same minute share one stamp, and as a stamp can only be used once, every further submit fails.
+        $rand = bin2hex( random_bytes( 8 ) );
 
-        // stamp = hash of time (in minutes) . user ip . salt value
-        $stamp = $this->hashString( $now . $ip . $this->hashcashSalt );
+        // stamp = hash of time (in minutes) . user ip . salt value . random part
+        $stamp = $this->hashString( $now . $ip . $this->hashcashSalt . $rand );
 
         return [
             'pchc_stamp' => $stamp,
+            'pchc_rand' => $rand,
             'pchc_difficulty' => $this->hashcashDifficulty,
             'pchc_nonce' => ( $this->getRequestParam('pchc_nonce', false) && $this->checkStamp() ) ? $this->getRequestParam('pchc_nonce') : ''
         ];
@@ -219,11 +223,13 @@ class HashCashService
     {
         $tempnow = intval( time() / 60 );
         $ip = $this->getClientIp();
+        // stamps created before the random part was added have none
+        $rand = (string) $this->getRequestParam( 'pchc_rand', '' );
 
         // gen hashes for $tempnow - $tolerance to $tempnow + $tolerance
         for( $i = -1 * $this->hashcashTimeWindow; $i < $this->hashcashTimeWindow; $i++ ){
             //p_r( "checking $stamp versus " . $this->hashString( ( $tempnow - $i ) . $ip . $this->hashcashSalt ) );
-            if( $stamp === $this->hashString( ( $tempnow + $i ) . $ip . $this->hashcashSalt ) ){
+            if( $stamp === $this->hashString( ( $tempnow + $i ) . $ip . $this->hashcashSalt . $rand ) ){
                 //p_r( "stamp matched at " . $i . " minutes from now" );
                 return true;
             }

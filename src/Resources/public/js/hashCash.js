@@ -182,6 +182,24 @@ var pimcorecastsHashCash = {
         return new Promise(resolve => setTimeout(resolve, ms));
     },
 
+    // fetch a new stamp from the server and write it into the form's hidden inputs
+    loadStamp: function (form) {
+        return fetch('/pchc/ajax/create-stamp?time=' + (new Date()).getTime(), {cache: 'no-store'}).then(function (response) {
+            return response.json();
+        }).then(function (data) {
+            for (const property in data) {
+                var input = form.querySelector('input[name="' + property + '"]');
+                if (!input) {
+                    input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = property;
+                    form.appendChild(input);
+                }
+                input.value = data[property];
+            }
+        });
+    },
+
     // iterate through as many nonces as it takes to find one that gives us a solution hash at the target difficulty
     findHash: async function( form ){
         var pchc_stamp = pimcorecastsHashCash.getFormData(form, 'pchc_stamp');
@@ -228,83 +246,48 @@ window.addEventListener('load', (event) => {
     var allForms = document.querySelectorAll('.pchc-form');
     allForms.forEach((formElement) => {
 
-            formElement.addEventListener('submit', (event) => {
-                event.preventDefault()
-                var submittedForm = event.target
+        formElement.addEventListener('submit', (event) => {
+            event.preventDefault()
+            var submittedForm = event.target
 
-                var submitButtons = submittedForm.querySelectorAll('button[type="submit"], button:not([type])')
-                submitButtons.forEach( (el) => {
-                    el.setAttribute('disabled', true)
-                } )
-                if (formElement.classList.contains('js-elhc-form-ajax')) {
-                    fetch('/pchc/ajax/create-stamp?uri=' + encodeURI(location.href) + "&time=" + (new Date()).getTime()).then(function (response) {
-                        return response.json();
-                    }).then(function (data) {
-                        for (const property in data) {
-                            var input = document.createElement("input");
-                            input.type = "hidden";
-                            input.name = property;
-                            input.value = data[property];
-                            submittedForm.appendChild(input);
-                        }
+            var submitButtons = submittedForm.querySelectorAll('button[type="submit"], button:not([type])')
+            submitButtons.forEach( (el) => {
+                el.setAttribute('disabled', true)
+            } )
 
-                        elementsHashCash.findHash(submittedForm).then((isValid) => {
-                            let newAction = submittedForm.getAttribute('data-action')
-                            let hasActionAttr = submittedForm.hasAttribute('data-action')
+            // ajax forms get a fresh stamp on every submit, so it can neither expire nor be used twice
+            var isAjaxForm = submittedForm.classList.contains('pchc-form-ajax') || submittedForm.classList.contains('js-elhc-form-ajax')
+            var stampLoaded = isAjaxForm ? pimcorecastsHashCash.loadStamp(submittedForm) : Promise.resolve()
 
-                            if (hasActionAttr) {
-                                submittedForm.action = newAction;
-                            }
+            stampLoaded.then(() => {
+                return pimcorecastsHashCash.findHash(submittedForm)
+            }).then( ( isValid ) => {
+                var newAction = submittedForm.getAttribute('data-action')
+                var hasActionAttr = submittedForm.hasAttribute('data-action')
 
-                            let customEvent = new CustomEvent('hashcashFormValid', {
-                                bubbles: true,
-                                detail: {
-                                    valid: isValid,
-                                    submitForm: true
-                                }
-                            })
-                            submittedForm.dispatchEvent(customEvent)
-
-                            if (customEvent.detail.submitForm && customEvent.detail.valid) {
-                                submittedForm.submit();
-                            }
-                        });
-                    }).catch(function (err) {
-                        console.log('Fetch Error :-S', err);
-                    })
-                } else {
-                    pimcorecastsHashCash.findHash(submittedForm).then( ( isValid ) => {
-                        var newAction = submittedForm.getAttribute('data-action')
-                        var hasActionAttr = submittedForm.hasAttribute('data-action')
-
-                        if (hasActionAttr) {
-                            submittedForm.action = newAction;
-                        }
-
-                        var customEvent = new CustomEvent('hashcashFormValid', {
-                            bubbles: true,
-                            detail: {
-                                valid: isValid,
-                                submitForm: true
-                            }
-                        })
-                        submittedForm.dispatchEvent(customEvent)
-
-                        if (customEvent.detail.submitForm && customEvent.detail.valid) {
-                            submittedForm.submit();
-                        }
-                    } )
+                if (hasActionAttr) {
+                    submittedForm.action = newAction;
                 }
 
+                var customEvent = new CustomEvent('hashcashFormValid', {
+                    bubbles: true,
+                    detail: {
+                        valid: isValid,
+                        submitForm: true
+                    }
+                })
+                submittedForm.dispatchEvent(customEvent)
+
+                if (customEvent.detail.submitForm && customEvent.detail.valid) {
+                    submittedForm.submit();
+                }
+            }).catch(function (err) {
+                console.log('Fetch Error :-S', err);
+                submitButtons.forEach( (el) => {
+                    el.removeAttribute('disabled')
+                } )
             })
 
-        }
-    )
-
-    /* example
-    document.addEventListener('hashcashFormValid', (event) => {
-        event.detail.submitForm = false
-        console.log(event)
+        })
     })
-    */
-})
+});
