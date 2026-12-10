@@ -7,7 +7,7 @@
  */
 namespace Pimcorecasts\Bundle\HashCash\Service;
 
-use Pimcore\Model\Tool\TmpStore;
+use OpenDxp\Model\Tool\TmpStore;
 use Pimcorecasts\Bundle\HashCash\Event\HashCashInvalidEvent;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;

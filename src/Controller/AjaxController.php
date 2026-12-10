@@ -2,10 +2,10 @@
 
 namespace Pimcorecasts\Bundle\HashCash\Controller;
 
-use Pimcore\Cache;
-use Pimcore\Controller\FrontendController;
+use OpenDxp\Cache;
+use OpenDxp\Controller\FrontendController;
 use Pimcorecasts\Bundle\HashCash\Service\HashCashService;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class AjaxController extends FrontendController
 {

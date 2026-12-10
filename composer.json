@@ -1,10 +1,11 @@
 {
   "name": "pimcorecasts/hash-cash-captcha-bundle",
-  "description": "Pimcorecasts Hashcash Captcha",
-  "type": "pimcore-bundle",
+  "description": "Pimcorecasts Hashcash Captcha for OpenDXP",
+  "type": "opendxp-bundle",
   "license": "GPL-3.0",
   "require": {
-    "pimcore/pimcore": ">=10"
+    "php": ">=8.3",
+    "open-dxp/opendxp": "^1.0"
   },
   "autoload": {
     "psr-4": {
@@ -12,7 +13,7 @@
     }
   },
   "extra": {
-    "pimcore": {
+    "opendxp": {
       "bundles": [
         "Pimcorecasts\\Bundle\\HashCash\\HashCashBundle"
       ]

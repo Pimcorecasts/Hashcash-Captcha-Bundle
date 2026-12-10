@@ -4,6 +4,8 @@ This bundle is a local alternative to Google's Recaptcha and FriendlyCaptcha usi
 This bundle is inspired by https://github.com/jlopp/hashcash-form-protect
 The js file calculates a hashcash token from a hash which is then validated by the server.
 
+Requires OpenDXP 1.x. For Pimcore 10/11 use the `main` branch.
+
 Defaults:
 - stamp expire: 10 min
 

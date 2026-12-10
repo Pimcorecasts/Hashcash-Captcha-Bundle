@@ -2,20 +2,10 @@
 
 namespace Pimcorecasts\Bundle\HashCash;
 
+use OpenDxp\Extension\Bundle\AbstractOpenDxpBundle;
+use OpenDxp\Extension\Bundle\Traits\PackageVersionTrait;
 
-use Pimcore\Extension\Bundle\AbstractPimcoreBundle;
-
-class HashCashBundle extends AbstractPimcoreBundle
+class HashCashBundle extends AbstractOpenDxpBundle
 {
-    public function getVersion(): string
-    {
-        try{
-            $version = \Composer\InstalledVersions::getVersion('pimcorecasts/hash-cash-captcha-bundle');
-        }catch( \Exception $e ){
-            $version = \PackageVersions\Versions::getVersion( 'pimcorecasts/hash-cash-captcha-bundle' );
-        }
-
-        return $version;
-    }
-
+    use PackageVersionTrait;
 }
